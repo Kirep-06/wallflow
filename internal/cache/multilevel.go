@@ -314,22 +314,23 @@ func (m *MultiLevel[T]) MGet(
 	return result, nil
 }
 
-// Delete 执行写后失效：先删 L1 并遗忘在途单飞，再删 L2 Redis。
+// Delete 执行写后失效：先删 L2 Redis，再删 L1 并遗忘在途单飞，防止并发读穿透 L1 后将未删的旧 L2 反向回填进 L1。
 func (m *MultiLevel[T]) Delete(ctx context.Context, key string) error {
-	if m.l1 != nil {
-		m.l1.Del([]byte(key))
-	}
-	m.sf.Forget(key)
+	var l2Err error
 	if m.l2 != nil {
 		if err := m.l2.Del(ctx, key).Err(); err != nil {
 			slog.WarnContext(ctx, "cache l2 delete failed",
 				slog.String("key", key),
 				slog.Any("err", err),
 			)
-			return err
+			l2Err = err
 		}
 	}
-	return nil
+	if m.l1 != nil {
+		m.l1.Del([]byte(key))
+	}
+	m.sf.Forget(key)
+	return l2Err
 }
 
 func (m *MultiLevel[T]) getL1(ctx context.Context, key string) (val T, hit bool, notFound bool) {
