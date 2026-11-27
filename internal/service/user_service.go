@@ -74,7 +74,7 @@ func (s *UserService) GetMe(ctx context.Context, userID uint64) (*model.UserProf
 	return &profile, nil
 }
 
-// PatchMe 执行字段级资料更新：校验参数 -> 头像远程核验 -> 写 MySQL -> 先删 L1 再删 L2 -> 主键回读 MySQL。
+// PatchMe 执行字段级资料更新：校验参数 -> 头像远程核验 -> 写 MySQL -> 删 L2 -> 删 L1 -> sf.Forget(key) -> 主键回读 MySQL。
 func (s *UserService) PatchMe(ctx context.Context, userID uint64, req model.PatchProfileRequest) (*model.UserProfile, error) {
 	updates, avatarKey, err := validatePatchProfile(userID, req)
 	if err != nil {
@@ -91,7 +91,7 @@ func (s *UserService) PatchMe(ctx context.Context, userID uint64, req model.Patc
 		return nil, errno.ErrInternal.Wrap(err)
 	}
 
-	// 写后失效：先删 L1 再删 L2；Redis 异常记告警不阻断已提交的写请求。
+	// 写库成功后先删 L2，再删 L1，最后调用 sf.Forget(key)。Redis 异常只记录告警。
 	s.InvalidateProfileCache(ctx, userID)
 
 	fresh, err := s.userRepo.FindProfileByID(ctx, userID)
