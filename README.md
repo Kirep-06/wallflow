@@ -1,6 +1,6 @@
 # WallFlow 后端
 
-高清壁纸与套图创作者社区的 Go 后端，目标运行环境为 2 核 2G 单机（全栈 7 容器共存）。核心链路包含三级缓存、推拉结合关注流、RabbitMQ 互动计数聚合、重力衰减热门榜以及基于弱 `ETag` 的 `304` 短路。
+UGC 图片社区（主打高清壁纸与套图）的 Go 后端，目标运行环境为 2 核 2G 单机（全栈 7 容器共存）。核心链路包含三级缓存、推拉结合关注流、RabbitMQ 互动计数聚合、重力衰减热门榜以及基于弱 `ETag` 的 `304` 短路。
 
 [![Go Version](https://img.shields.io/badge/Go-1.24-00ADD8?logo=go&logoColor=white)](https://go.dev/)
 [![Gin](https://img.shields.io/badge/Gin-1.10-008ECF)](https://github.com/gin-gonic/gin)
