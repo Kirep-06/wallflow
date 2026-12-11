@@ -10,6 +10,7 @@ UGC 图片社区（主打高清壁纸与套图）的 Go 后端，目标运行环
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-wall.kirep.top-10B981)](https://wall.kirep.top)
 
 - 线上地址：<https://wall.kirep.top>
+- 前端仓库：[Kirep-06/wallflow-web](https://github.com/Kirep-06/wallflow-web)（Vue 3 + TypeScript + Tailwind CSS）
 - 技术栈：Go 1.24、Gin、GORM (MySQL 8)、`go-redis/v9` (Redis 7)、`amqp091-go` (RabbitMQ 3.13)、L1 缓存 [`gocache`](https://github.com/Kirep-06/gocache)、JWT (HS256)、七牛云 Kodo / 本地存储双驱动、`singleflight` / `errgroup`
 
 ## 架构拓扑
